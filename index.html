@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f1e8" />
+    <meta
+      name="description"
+      content="Relay creates clear work handoff packets for async teams."
+    />
+    <title>Relay — work handoffs, clearly</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='25' cy='39' r='16' fill='%23dceadf' stroke='%2319211d' stroke-width='5'/%3E%3Ccircle cx='39' cy='25' r='16' fill='%23fffdf7' stroke='%2319211d' stroke-width='5'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <button class="brand" id="brandButton" aria-label="Open packet dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span>
+        </span>
+        <span>Relay</span>
+      </button>
+      <button class="new-button" id="newButton">
+        <span aria-hidden="true">+</span>
+        New handoff
+      </button>
+    </header>
+
+    <main>
+      <section class="dashboard" id="dashboardView">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Handoff dashboard</p>
+            <h1>Pick up where<br /><em>good work left off.</em></h1>
+          </div>
+          <div class="hero-stat" aria-live="polite">
+            <strong id="packetCount">0</strong>
+            <span>saved handoffs</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6"></circle>
+              <path d="m16 16 4 4"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search handoffs" />
+          </label>
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="all">All status</option>
+            <option value="on-track">On track</option>
+            <option value="needs-attention">Needs attention</option>
+            <option value="blocked">Blocked</option>
+          </select>
+        </div>
+
+        <div class="packet-grid" id="packetGrid"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">↗</div>
+          <h2>No handoffs yet</h2>
+          <p>Create one when you stop work so the next person starts informed.</p>
+          <button class="primary-button" id="emptyNewButton">Create first handoff</button>
+        </div>
+      </section>
+
+      <section class="editor" id="editorView" hidden>
+        <div class="editor-heading">
+          <button class="back-button" id="backButton" aria-label="Back to dashboard">
+            <span aria-hidden="true">←</span>
+          </button>
+          <div>
+            <p class="eyebrow">Handoff packet</p>
+            <h1 id="editorTitle">Untitled handoff</h1>
+          </div>
+          <div class="editor-actions">
+            <button class="icon-button" id="deleteButton" title="Delete packet" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"></path>
+              </svg>
+            </button>
+            <button class="share-button" id="shareButton">Share</button>
+          </div>
+        </div>
+
+        <form id="handoffForm">
+          <div class="form-layout">
+            <div class="main-form">
+              <label class="field">
+                <span>Project or task</span>
+                <input
+                  id="projectInput"
+                  name="project"
+                  maxlength="80"
+                  placeholder="What is this work about?"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>One-line summary</span>
+                <input
+                  id="summaryInput"
+                  name="summary"
+                  maxlength="180"
+                  placeholder="The shortest useful description"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>What's done</span>
+                <textarea
+                  id="doneInput"
+                  name="done"
+                  rows="5"
+                  placeholder="What has moved forward? Include decisions, links, and completed steps."
+                ></textarea>
+              </label>
+
+              <label class="field">
+                <span>Where things stand</span>
+                <textarea
+                  id="contextInput"
+                  name="context"
+                  rows="5"
+                  placeholder="Add the context someone will need to understand the current state."
+                ></textarea>
+              </label>
+
+              <label class="field">
+                <span>Blockers or risks</span>
+                <textarea
+                  id="blockersInput"
+                  name="blockers"
+                  rows="4"
+                  placeholder="What could stop progress? Write 'None' if clear."
+                ></textarea>
+              </label>
+
+              <label class="field next-step">
+                <span>Exact next step</span>
+                <textarea
+                  id="nextStepInput"
+                  name="nextStep"
+                  rows="4"
+                  placeholder="Give one concrete action the next person should take."
+                  required
+                ></textarea>
+              </label>
+            </div>
+
+            <aside class="side-form">
+              <fieldset>
+                <legend>Status</legend>
+                <div class="status-options">
+                  <label class="status-option on-track">
+                    <input type="radio" name="status" value="on-track" checked />
+                    <span class="status-dot"></span>
+                    <span>On track</span>
+                  </label>
+                  <label class="status-option needs-attention">
+                    <input type="radio" name="status" value="needs-attention" />
+                    <span class="status-dot"></span>
+                    <span>Needs attention</span>
+                  </label>
+                  <label class="status-option blocked">
+                    <input type="radio" name="status" value="blocked" />
+                    <span class="status-dot"></span>
+                    <span>Blocked</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <label class="field compact">
+                <span>Owner</span>
+                <input id="ownerInput" name="owner" maxlength="60" placeholder="Name or team" />
+              </label>
+
+              <label class="field compact">
+                <span>Resume before</span>
+                <input id="dueInput" name="due" type="date" />
+              </label>
+
+              <label class="field compact">
+                <span>Confidence</span>
+                <select id="confidenceInput" name="confidence">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+
+              <div class="save-panel">
+                <span class="save-state" id="saveState">Saved locally</span>
+                <button class="primary-button" type="submit" id="saveButton">Save handoff</button>
+              </div>
+            </aside>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="shareDialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">Share packet</p>
+            <h2>Send the context.</h2>
+          </div>
+          <button class="dialog-close" value="cancel" aria-label="Close">×</button>
+        </div>
+        <p class="dialog-copy">
+          This link contains the handoff itself. Anyone with it can read the packet.
+        </p>
+        <label class="share-link">
+          <span>Handoff link</span>
+          <input id="shareLinkInput" readonly />
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="copyButton" type="button">Copy link</button>
+          <button class="primary-button" id="printButton" type="button">Print / PDF</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
