@@ -10,6 +10,10 @@ const elements = {
   editor: document.querySelector("#editorView"),
   grid: document.querySelector("#packetGrid"),
   empty: document.querySelector("#emptyState"),
+  emptyTitle: document.querySelector("#emptyTitle"),
+  emptyMessage: document.querySelector("#emptyMessage"),
+  emptyNewButton: document.querySelector("#emptyNewButton"),
+  clearFiltersButton: document.querySelector("#clearFiltersButton"),
   count: document.querySelector("#packetCount"),
   search: document.querySelector("#searchInput"),
   filter: document.querySelector("#statusFilter"),
@@ -196,6 +200,15 @@ function renderPackets() {
   const isEmpty = packets.length === 0;
   elements.empty.hidden = !isEmpty;
   elements.grid.hidden = isEmpty;
+  const hasSavedPackets = state.packets.length > 0;
+  elements.emptyTitle.textContent = hasSavedPackets
+    ? "No handoffs match"
+    : "No handoffs yet";
+  elements.emptyMessage.textContent = hasSavedPackets
+    ? "Try a different search or status filter."
+    : "Create one when you stop work so the next person starts informed.";
+  elements.emptyNewButton.hidden = hasSavedPackets;
+  elements.clearFiltersButton.hidden = !hasSavedPackets;
 }
 
 function openPacket(id) {
@@ -289,6 +302,12 @@ elements.grid.addEventListener("keydown", (event) => {
 
 elements.search.addEventListener("input", renderPackets);
 elements.filter.addEventListener("change", renderPackets);
+elements.clearFiltersButton.addEventListener("click", () => {
+  elements.search.value = "";
+  elements.filter.value = "all";
+  renderPackets();
+  elements.search.focus();
+});
 document.querySelector("#newButton").addEventListener("click", () => showEditor());
 document.querySelector("#emptyNewButton").addEventListener("click", () =>
   showEditor(),
