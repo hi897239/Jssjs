@@ -1,4 +1,7 @@
 const STORAGE_KEY = "relay-handoff-packets-v1";
+const BACKUP_FORMAT = "relay-handoff-backup";
+const BACKUP_VERSION = 1;
+const MAX_BACKUP_SIZE = 2 * 1024 * 1024;
 
 const state = {
   packets: loadPackets(),
@@ -49,6 +52,22 @@ function loadPackets() {
 
 function savePackets() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.packets));
+}
+
+function isValidBackupPacket(packet) {
+  return (
+    packet !== null &&
+    typeof packet === "object" &&
+    !Array.isArray(packet) &&
+    typeof packet.id === "string" &&
+    packet.id.length > 0 &&
+    fieldIds.every((id) => typeof packet[id] === "string") &&
+    ["on-track", "needs-attention", "blocked"].includes(packet.status) &&
+    typeof packet.updatedAt === "string" &&
+    packet.project.trim().length > 0 &&
+    packet.summary.trim().length > 0 &&
+    packet.nextStep.trim().length > 0
+  );
 }
 
 function makeId() {
@@ -348,6 +367,94 @@ document.querySelector("#emptyNewButton").addEventListener("click", () =>
 );
 document.querySelector("#brandButton").addEventListener("click", showDashboard);
 document.querySelector("#backButton").addEventListener("click", showDashboard);
+
+document.querySelector("#exportBackupButton").addEventListener("click", () => {
+  if (state.packets.length === 0) {
+    showToast("There are no handoffs to export");
+    return;
+  }
+
+  const backup = {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    packets: state.packets,
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `relay-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.querySelector("#importBackupButton").addEventListener("click", () => {
+  document.querySelector("#backupFileInput").click();
+});
+
+document.querySelector("#backupFileInput").addEventListener("change", async (event) => {
+  const [file] = event.target.files || [];
+  if (!file) return;
+
+  try {
+    if (file.size > MAX_BACKUP_SIZE) {
+      throw new Error("Backup files must be smaller than 2 MB");
+    }
+
+    const backup = JSON.parse(await file.text());
+    if (
+      backup?.format !== BACKUP_FORMAT ||
+      backup.version !== BACKUP_VERSION ||
+      !Array.isArray(backup.packets) ||
+      backup.packets.length === 0 ||
+      !backup.packets.every(isValidBackupPacket)
+    ) {
+      throw new Error("This file is not a valid Relay backup");
+    }
+
+    const seenIds = new Set(state.packets.map((packet) => packet.id));
+    const importedPackets = backup.packets
+      .filter((packet) => {
+        if (seenIds.has(packet.id)) return false;
+        seenIds.add(packet.id);
+        return true;
+      })
+      .map((packet) => ({
+        id: packet.id,
+        ...Object.fromEntries(fieldIds.map((id) => [id, packet[id]])),
+        status: packet.status,
+        updatedAt: packet.updatedAt,
+      }));
+
+    if (importedPackets.length === 0) {
+      showToast("Those handoffs are already in Relay");
+      return;
+    }
+
+    const mergedPackets = [...importedPackets, ...state.packets];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedPackets));
+    state.packets = mergedPackets;
+    renderPackets();
+
+    const duplicateCount = backup.packets.length - importedPackets.length;
+    showToast(
+      duplicateCount
+        ? `Imported ${importedPackets.length}; skipped ${duplicateCount} duplicate(s)`
+        : `Imported ${importedPackets.length} handoff(s)`,
+    );
+  } catch (error) {
+    showToast(
+      error instanceof Error ? error.message : "Could not read backup file",
+    );
+  } finally {
+    event.target.value = "";
+  }
+});
 
 elements.delete.addEventListener("click", () => {
   if (!state.currentId) return;

@@ -220,6 +220,30 @@ dialog h2 {
   background: rgba(255, 253, 247, 0.7);
 }
 
+.backup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -10px 0 20px;
+}
+
+.backup-actions > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.backup-actions > div {
+  display: flex;
+  gap: 8px;
+}
+
+.backup-actions .secondary-button {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
 .packet-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -711,6 +735,20 @@ dialog h2 {
 
   .toolbar select {
     width: 100%;
+  }
+
+  .backup-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: -2px;
+  }
+
+  .backup-actions > div {
+    width: 100%;
+  }
+
+  .backup-actions .secondary-button {
+    flex: 1;
   }
 
   .packet-grid {

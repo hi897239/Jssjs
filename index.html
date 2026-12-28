@@ -58,6 +58,15 @@
           </select>
         </div>
 
+        <div class="backup-actions">
+          <span>Keep a copy of your handoffs</span>
+          <div>
+            <button class="secondary-button" id="exportBackupButton" type="button">Export backup</button>
+            <button class="secondary-button" id="importBackupButton" type="button">Import backup</button>
+            <input id="backupFileInput" type="file" accept="application/json,.json" hidden />
+          </div>
+        </div>
+
         <div class="packet-grid" id="packetGrid"></div>
         <div class="empty-state" id="emptyState" hidden>
           <div class="empty-icon" aria-hidden="true">↗</div>

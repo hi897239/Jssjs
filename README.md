@@ -20,6 +20,7 @@ are saved to local browser storage, with no account or server required.
 - Record status, owner, resume date, confidence, context, risks, and next steps
 - Search and filter saved packets
 - Share a packet as a self-contained URL, or print it to PDF
+- Export and import JSON backups of your saved packets
 - Save packets locally in the browser—no account required
 - Responsive layout and keyboard-accessible packet cards
 
@@ -54,7 +55,9 @@ Saved packets stay in the browser's local storage on the device where they were
 created. A share link contains the packet's contents in its URL fragment; anyone
 you share that link with can read the packet. Do not put passwords, access
 tokens, or other secrets in a handoff. Clearing browser data removes locally
-saved packets.
+saved packets. Use **Export backup** on the dashboard to save a copy, and
+**Import backup** to restore or merge packets on another browser. Imports skip
+packets whose IDs are already present and reject invalid backup files.
 
 ## Contributing
 
