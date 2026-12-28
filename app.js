@@ -3,6 +3,7 @@ const STORAGE_KEY = "relay-handoff-packets-v1";
 const state = {
   packets: loadPackets(),
   currentId: null,
+  savedFormSnapshot: null,
 };
 
 const elements = {
@@ -101,12 +102,8 @@ function formatRelative(value) {
   return "just now";
 }
 
-function getFormPacket() {
-  const packet = {
-    id: state.currentId || makeId(),
-    updatedAt: new Date().toISOString(),
-  };
-
+function getFormData() {
+  const packet = {};
   for (const id of fieldIds) {
     const input = document.querySelector(`#${id}Input`);
     packet[id] = input?.value.trim() || "";
@@ -116,6 +113,22 @@ function getFormPacket() {
     elements.form.querySelector('input[name="status"]:checked')?.value ||
     "on-track";
   return packet;
+}
+
+function getFormSnapshot() {
+  return JSON.stringify(getFormData());
+}
+
+function hasUnsavedChanges() {
+  return state.savedFormSnapshot !== getFormSnapshot();
+}
+
+function getFormPacket() {
+  return {
+    ...getFormData(),
+    id: state.currentId || makeId(),
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 function fillForm(packet) {
@@ -132,9 +145,18 @@ function fillForm(packet) {
 
   elements.title.textContent = packet.project || "Untitled handoff";
   elements.delete.hidden = !packet.id;
+  state.savedFormSnapshot = getFormSnapshot();
 }
 
 function showDashboard() {
+  if (
+    !elements.editor.hidden &&
+    hasUnsavedChanges() &&
+    !window.confirm("Discard your unsaved handoff changes?")
+  ) {
+    return;
+  }
+
   state.currentId = null;
   elements.editor.hidden = true;
   elements.dashboard.hidden = false;
@@ -275,6 +297,7 @@ elements.form.addEventListener("submit", (event) => {
   }
   state.currentId = packet.id;
   savePackets();
+  state.savedFormSnapshot = getFormSnapshot();
   elements.saveState.textContent = "Saved locally";
   elements.delete.hidden = false;
   showToast("Handoff saved");
@@ -282,9 +305,20 @@ elements.form.addEventListener("submit", (event) => {
 });
 
 elements.form.addEventListener("input", () => {
-  elements.saveState.textContent = "Unsaved changes";
+  elements.saveState.textContent = hasUnsavedChanges()
+    ? "Unsaved changes"
+    : state.currentId
+      ? "Saved locally"
+      : "Unsaved draft";
   const project = document.querySelector("#projectInput").value.trim();
   elements.title.textContent = project || "Untitled handoff";
+});
+
+window.addEventListener("beforeunload", (event) => {
+  if (!elements.editor.hidden && hasUnsavedChanges()) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
 });
 
 elements.grid.addEventListener("click", (event) => {
@@ -320,6 +354,7 @@ elements.delete.addEventListener("click", () => {
   if (!window.confirm("Delete this handoff packet?")) return;
   state.packets = state.packets.filter((packet) => packet.id !== state.currentId);
   savePackets();
+  state.savedFormSnapshot = getFormSnapshot();
   showToast("Handoff deleted");
   showDashboard();
 });
