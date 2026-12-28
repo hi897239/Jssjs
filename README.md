@@ -1,25 +1,67 @@
 # Relay
 
-Relay is a private, local-first work handoff tool for async teams and individual
-makers. Turn unfinished work into a clear, shareable handoff packet with status,
-context, blockers, and an exact next step.
+**Clear handoffs for work that doesn't happen all at once.**
+
+Relay is a free, open-source, local-first handoff tool for async teams,
+freelancers, and anyone who needs to pause work without losing context. Capture
+what's done, where things stand, blockers, and the exact next step in one
+shareable packet.
+
+## Why Relay?
+
+Work often gets handed off through scattered chat messages, stale documents, or
+someone's memory. Relay gives each handoff a simple structure so the next person
+can pick up with less back-and-forth. It runs entirely in your browser: packets
+are saved to local browser storage, with no account or server required.
 
 ## Features
 
-- Create structured handoff packets for any project or task
-- Save packets locally in the browser
-- Share packets through a URL without a server
-- Import a shared packet with one click
+- Create and edit structured handoff packets
+- Record status, owner, resume date, confidence, context, risks, and next steps
 - Search and filter saved packets
-- Copy or print a compact handoff summary
-- Responsive, keyboard-friendly interface
+- Share a packet as a self-contained URL, or print it to PDF
+- Save packets locally in the browser—no account required
+- Responsive layout and keyboard-accessible packet cards
+
+## Screenshot
+
+![Relay dashboard showing a sample work handoff](docs/relay-dashboard.png)
 
 ## Run locally
 
-Open `index.html` directly in a browser, or serve the directory:
+Relay is a static website with no build step or package dependencies.
 
-```bash
-python3 -m http.server 4173
-```
+1. Clone this repository:
 
-Then visit `http://localhost:4173`.
+   ```bash
+   git clone https://github.com/hi897239/Jssjs.git
+   cd Jssjs
+   ```
+
+2. Start a local web server:
+
+   ```bash
+   python3 -m http.server 4173
+   ```
+
+3. Open [http://localhost:4173](http://localhost:4173).
+
+You can also open `index.html` directly in a modern browser.
+
+## Privacy note
+
+Saved packets stay in the browser's local storage on the device where they were
+created. A share link contains the packet's contents in its URL fragment; anyone
+you share that link with can read the packet. Do not put passwords, access
+tokens, or other secrets in a handoff. Clearing browser data removes locally
+saved packets.
+
+## Contributing
+
+Contributions, bug reports, and ideas are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. You can use
+the GitHub issue templates to report a bug or propose a feature.
+
+## License
+
+Relay is released under the [MIT License](LICENSE).

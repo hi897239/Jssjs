@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the contribution guide
+    url: https://github.com/hi897239/Jssjs/blob/main/CONTRIBUTING.md
+    about: Learn how to contribute and prepare a useful issue.
